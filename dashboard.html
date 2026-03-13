@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpectrumIQ — Wireless Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #060a10;
+    --panel:    #0b1220;
+    --border:   #1a2d4a;
+    --accent1:  #00e5ff;
+    --accent2:  #ff6b35;
+    --accent3:  #39ff6e;
+    --warn:     #ffcc00;
+    --danger:   #ff2d55;
+    --text:     #c8dff5;
+    --muted:    #4a6080;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-body: 'Barlow', sans-serif;
+    --font-cond: 'Barlow Condensed', sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden;}
+  body{display:grid;grid-template-rows:56px 1fr;grid-template-columns:220px 1fr 280px;}
+
+  /* ── SCANLINE OVERLAY ── */
+  body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(
+    0deg,transparent,transparent 2px,rgba(0,229,255,.018) 2px,rgba(0,229,255,.018) 4px);
+    pointer-events:none;z-index:999;}
+
+  /* ── HEADER ── */
+  header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;border-bottom:1px solid var(--border);
+    background:linear-gradient(90deg,#080e1a,#0b1626);position:relative;z-index:10;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:32px;height:32px;position:relative;}
+  .logo-icon svg{width:100%;height:100%;}
+  .logo-text{font-family:var(--font-cond);font-size:22px;font-weight:900;
+    color:var(--accent1);letter-spacing:3px;text-transform:uppercase;}
+  .logo-sub{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:2px;}
+  .header-right{display:flex;align-items:center;gap:20px;}
+  .status-pill{font-family:var(--font-mono);font-size:11px;padding:4px 12px;
+    border-radius:2px;border:1px solid var(--accent3);color:var(--accent3);
+    animation:pulse-border 2s ease-in-out infinite;}
+  @keyframes pulse-border{0%,100%{box-shadow:0 0 0 0 rgba(57,255,110,.3);}
+    50%{box-shadow:0 0 0 4px rgba(57,255,110,0);}}
+  .time{font-family:var(--font-mono);font-size:13px;color:var(--muted);}
+
+  /* ── SIDEBAR ── */
+  nav{grid-row:2;border-right:1px solid var(--border);padding:16px 0;overflow-y:auto;
+    background:#080d18;}
+  .nav-section{padding:8px 16px;font-family:var(--font-mono);font-size:9px;
+    color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:8px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;
+    font-size:13px;font-weight:400;color:var(--muted);transition:.2s;border-left:2px solid transparent;
+    user-select:none;}
+  .nav-item:hover{color:var(--text);background:rgba(0,229,255,.04);}
+  .nav-item.active{color:var(--accent1);border-left-color:var(--accent1);
+    background:rgba(0,229,255,.08);}
+  .nav-item .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .dot-green{background:var(--accent3);box-shadow:0 0 6px var(--accent3);}
+  .dot-orange{background:var(--accent2);}
+  .dot-red{background:var(--danger);box-shadow:0 0 6px var(--danger);}
+  .dot-blue{background:var(--accent1);}
+  .dot-yellow{background:var(--warn);}
+  .nav-badge{margin-left:auto;font-family:var(--font-mono);font-size:10px;
+    padding:1px 6px;border-radius:2px;background:rgba(255,45,85,.25);color:var(--danger);}
+
+  /* ── MAIN CONTENT ── */
+  main{grid-row:2;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;}
+  .main-title{font-family:var(--font-cond);font-size:13px;font-weight:700;
+    letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+
+  /* ── KPI ROW ── */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .kpi-card{background:var(--panel);border:1px solid var(--border);padding:14px 16px;
+    position:relative;overflow:hidden;}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .kpi-card.green::before{background:var(--accent3);}
+  .kpi-card.blue::before{background:var(--accent1);}
+  .kpi-card.orange::before{background:var(--accent2);}
+  .kpi-card.red::before{background:var(--danger);}
+  .kpi-label{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;
+    color:var(--muted);text-transform:uppercase;}
+  .kpi-value{font-family:var(--font-cond);font-size:32px;font-weight:900;
+    line-height:1;margin:6px 0 4px;}
+  .kpi-card.green .kpi-value{color:var(--accent3);}
+  .kpi-card.blue .kpi-value{color:var(--accent1);}
+  .kpi-card.orange .kpi-value{color:var(--accent2);}
+  .kpi-card.red .kpi-value{color:var(--danger);}
+  .kpi-delta{font-family:var(--font-mono);font-size:10px;color:var(--muted);}
+
+  /* ── MAP AREA ── */
+  .map-section{background:var(--panel);border:1px solid var(--border);position:relative;
+    flex:1;min-height:320px;overflow:hidden;}
+  .map-header{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;border-bottom:1px solid var(--border);}
+  .section-title{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;
+    text-transform:uppercase;color:var(--accent1);}
+  .map-legend{display:flex;gap:16px;}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);
+    font-family:var(--font-mono);}
+  .legend-dot{width:8px;height:8px;border-radius:50%;}
+  canvas{display:block;}
+
+  /* ── BOTTOM ROW ── */
+  .bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .chart-card{background:var(--panel);border:1px solid var(--border);}
+  .card-header{padding:10px 16px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;}
+  .card-body{padding:12px 16px;}
+
+  /* ── FREQUENCY BARS ── */
+  .freq-grid{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+  .freq-row{display:flex;align-items:center;gap:10px;}
+  .freq-label{font-family:var(--font-mono);font-size:10px;color:var(--muted);
+    width:60px;flex-shrink:0;}
+  .freq-bar-wrap{flex:1;height:20px;background:rgba(255,255,255,.04);
+    border:1px solid var(--border);position:relative;overflow:hidden;}
+  .freq-bar{height:100%;position:relative;transition:width 1.5s cubic-bezier(.16,1,.3,1);}
+  .freq-bar.high{background:linear-gradient(90deg,#ff2d55,#ff6b35);}
+  .freq-bar.mid{background:linear-gradient(90deg,#ffcc00,#ff9500);}
+  .freq-bar.low{background:linear-gradient(90deg,#00e5ff,#00b4d8);}
+  .freq-pct{font-family:var(--font-mono);font-size:10px;color:var(--text);
+    width:36px;text-align:right;flex-shrink:0;}
+
+  /* ── ALERT FEED ── */
+  .alert-feed{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;}
+  .alert-feed::-webkit-scrollbar{width:3px;}
+  .alert-feed::-webkit-scrollbar-thumb{background:var(--border);}
+  .alert-item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;
+    background:rgba(255,255,255,.02);border-left:2px solid;}
+  .alert-item.critical{border-color:var(--danger);background:rgba(255,45,85,.06);}
+  .alert-item.high{border-color:var(--accent2);background:rgba(255,107,53,.06);}
+  .alert-item.medium{border-color:var(--warn);background:rgba(255,204,0,.04);}
+  .alert-item.info{border-color:var(--accent1);background:rgba(0,229,255,.03);}
+  .alert-body{flex:1;}
+  .alert-type{font-family:var(--font-mono);font-size:9px;letter-spacing:1px;
+    text-transform:uppercase;opacity:.7;}
+  .alert-msg{font-size:12px;margin-top:2px;line-height:1.4;}
+  .alert-time{font-family:var(--font-mono);font-size:9px;color:var(--muted);
+    white-space:nowrap;margin-top:3px;}
+
+  /* ── RIGHT PANEL ── */
+  .right-panel{grid-row:2;border-left:1px solid var(--border);display:flex;
+    flex-direction:column;background:#080d18;overflow:hidden;}
+  .rpanel-section{padding:14px 16px;border-bottom:1px solid var(--border);}
+  .rpanel-title{font-family:var(--font-mono);font-size:9px;letter-spacing:3px;
+    text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+
+  /* ── HEALTH SCORE ── */
+  .health-ring{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;}
+  .ring-wrap{position:relative;width:100px;height:100px;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;}
+  .ring-score{font-family:var(--font-cond);font-size:28px;font-weight:900;color:var(--accent3);}
+  .ring-label{font-family:var(--font-mono);font-size:8px;color:var(--muted);letter-spacing:1px;}
+  .health-status{font-family:var(--font-mono);font-size:11px;color:var(--accent3);}
+
+  /* ── ALLOCATION LIST ── */
+  .alloc-list{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto;}
+  .alloc-list::-webkit-scrollbar{width:2px;}
+  .alloc-list::-webkit-scrollbar-thumb{background:var(--border);}
+  .alloc-item{display:flex;align-items:center;gap:8px;padding:6px 8px;
+    background:rgba(255,255,255,.025);font-size:11px;}
+  .alloc-arrow{color:var(--accent1);font-size:14px;}
+  .alloc-station{font-family:var(--font-mono);color:var(--muted);font-size:10px;width:52px;}
+  .band-tag{font-family:var(--font-mono);font-size:9px;padding:2px 6px;
+    border-radius:1px;font-weight:600;}
+  .band-old{background:rgba(255,204,0,.15);color:var(--warn);}
+  .band-new{background:rgba(57,255,110,.15);color:var(--accent3);}
+
+  /* ── SIMULATION STATUS ── */
+  .sim-status{display:flex;flex-direction:column;gap:8px;}
+  .sim-row{display:flex;justify-content:space-between;align-items:center;}
+  .sim-key{font-size:12px;color:var(--muted);}
+  .sim-val{font-family:var(--font-mono);font-size:12px;color:var(--text);}
+  .progress-bar{width:100%;height:4px;background:rgba(255,255,255,.05);
+    border-radius:0;margin-top:6px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:0;transition:width 1s;}
+
+  /* ── AGENT OUTPUT ── */
+  .agent-box{flex:1;overflow-y:auto;padding:14px 16px;}
+  .agent-box::-webkit-scrollbar{width:3px;}
+  .agent-box::-webkit-scrollbar-thumb{background:var(--border);}
+  .agent-msg{font-size:12px;line-height:1.6;color:var(--text);margin-bottom:10px;
+    padding:10px;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.1);
+    border-left:2px solid var(--accent1);}
+  .agent-rec{font-family:var(--font-mono);font-size:10px;color:var(--accent3);
+    margin-bottom:4px;padding:5px 8px;background:rgba(57,255,110,.04);}
+  .agent-label{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;
+    text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+
+  /* ── SPARKLINE ── */
+  .sparkline-row{display:flex;align-items:center;gap:10px;padding:4px 0;}
+  .spark-label{font-family:var(--font-mono);font-size:9px;color:var(--muted);
+    width:55px;flex-shrink:0;}
+  .spark-canvas{flex:1;height:24px;}
+  .spark-val{font-family:var(--font-mono);font-size:10px;width:36px;text-align:right;}
+
+  /* ── ANIMATIONS ── */
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .blink{animation:blink 1.4s ease-in-out infinite;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .fade-in{animation:fadeIn .4s ease-out forwards;}
+
+  /* Scrollbar global */
+  ::-webkit-scrollbar{width:4px;height:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="6" stroke="#00e5ff" stroke-width="1.5"/>
+        <circle cx="16" cy="16" r="11" stroke="#00e5ff" stroke-width=".75" stroke-dasharray="2 3" opacity=".5"/>
+        <circle cx="16" cy="16" r="15" stroke="#00e5ff" stroke-width=".5" stroke-dasharray="1 4" opacity=".3"/>
+        <circle cx="16" cy="16" r="3" fill="#00e5ff"/>
+        <line x1="16" y1="1" x2="16" y2="7" stroke="#00e5ff" stroke-width="1.5"/>
+        <line x1="16" y1="25" x2="16" y2="31" stroke="#00e5ff" stroke-width="1.5"/>
+        <line x1="1" y1="16" x2="7" y2="16" stroke="#00e5ff" stroke-width="1.5"/>
+        <line x1="25" y1="16" x2="31" y2="16" stroke="#00e5ff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">SpectrumIQ</div>
+      <div class="logo-sub">WIRELESS INTELLIGENCE PLATFORM v1.0</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-pill">● LIVE MONITORING</div>
+    <div class="time" id="clock">--:--:-- UTC</div>
+  </div>
+</header>
+
+<!-- ── SIDEBAR NAV ─────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-section">System</div>
+  <div class="nav-item active"><span class="dot dot-green"></span>Dashboard Overview</div>
+  <div class="nav-item"><span class="dot dot-blue"></span>Spectrum Map</div>
+  <div class="nav-item"><span class="dot dot-orange"></span>Interference Events <span class="nav-badge">4</span></div>
+  <div class="nav-section">AI Modules</div>
+  <div class="nav-item"><span class="dot dot-blue"></span>Interference Detector</div>
+  <div class="nav-item"><span class="dot dot-blue"></span>Source Localizer</div>
+  <div class="nav-item"><span class="dot dot-green"></span>Demand Forecaster</div>
+  <div class="nav-item"><span class="dot dot-green"></span>Allocation Engine</div>
+  <div class="nav-section">Analysis</div>
+  <div class="nav-item"><span class="dot dot-yellow"></span>Vulnerability Analysis</div>
+  <div class="nav-item"><span class="dot dot-blue"></span>Network Simulation</div>
+  <div class="nav-item"><span class="dot dot-red blink"></span>Agent Assistant</div>
+  <div class="nav-section">Settings</div>
+  <div class="nav-item"><span class="dot dot-blue"></span>Configuration</div>
+  <div class="nav-item"><span class="dot dot-blue"></span>Export Data</div>
+</nav>
+
+<!-- ── MAIN ───────────────────────────────────────────────────────────────── -->
+<main>
+  <div class="main-title">Network Overview — Real-time Spectrum Intelligence</div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Active Base Stations</div>
+      <div class="kpi-value" id="kpi-bs">986</div>
+      <div class="kpi-delta">▲ 2 restored this hour</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Network Coverage</div>
+      <div class="kpi-value" id="kpi-cov">94.2%</div>
+      <div class="kpi-delta">▲ +0.3% vs last hour</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Avg Load</div>
+      <div class="kpi-value" id="kpi-load">67.8%</div>
+      <div class="kpi-delta">▲ Peak expected at 19:00</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Interference Events</div>
+      <div class="kpi-value" id="kpi-if">14</div>
+      <div class="kpi-delta">▼ 3 resolved this hour</div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-section">
+    <div class="map-header">
+      <span class="section-title">▸ SPECTRUM COVERAGE MAP — Metropolitan Area</span>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#39ff6e;box-shadow:0 0 5px #39ff6e"></div>Normal</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffcc00"></div>High Load</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div>Overloaded</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ff2d55;box-shadow:0 0 5px #ff2d55"></div>Interference</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>Rogue TX</div>
+      </div>
+    </div>
+    <canvas id="mapCanvas" style="width:100%;height:280px;"></canvas>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+    <div class="chart-card">
+      <div class="card-header">
+        <span class="section-title">▸ SPECTRUM UTILISATION BY BAND</span>
+      </div>
+      <div class="card-body">
+        <div class="freq-grid" id="freqGrid"></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-header">
+        <span class="section-title">▸ ACTIVE ALERTS</span>
+      </div>
+      <div class="card-body">
+        <div class="alert-feed" id="alertFeed"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ── RIGHT PANEL ─────────────────────────────────────────────────────────── -->
+<div class="right-panel">
+  <!-- Health Score -->
+  <div class="rpanel-section">
+    <div class="rpanel-title">Network Health</div>
+    <div class="health-ring">
+      <div class="ring-wrap">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#39ff6e" stroke-width="8"
+            stroke-dasharray="264" stroke-dashoffset="46" stroke-linecap="butt"
+            style="filter:drop-shadow(0 0 6px #39ff6e)"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-score">83</div>
+          <div class="ring-label">SCORE</div>
+        </div>
+      </div>
+      <div class="health-status">● OPERATIONAL</div>
+    </div>
+  </div>
+
+  <!-- Sparklines -->
+  <div class="rpanel-section">
+    <div class="rpanel-title">24h Trend</div>
+    <div id="sparklines"></div>
+  </div>
+
+  <!-- Allocation Recs -->
+  <div class="rpanel-section">
+    <div class="rpanel-title">Band Allocation Queue</div>
+    <div class="alloc-list" id="allocList"></div>
+  </div>
+
+  <!-- Agent -->
+  <div class="agent-box">
+    <div class="agent-label">▸ AI Agent Insights</div>
+    <div class="agent-msg" id="agentMsg">
+      Network operating within normal parameters. 4 interference events detected
+      in urban core — co-channel interference on 2100MHz. BS0032 and BS0157
+      flagged for reallocation to 3500MHz band to reduce congestion.
+    </div>
+    <div class="agent-label">Recommendations</div>
+    <div id="agentRecs"></div>
+  </div>
+</div>
+
+<script>
+// ── Clock ──────────────────────────────────────────────────────────────────
+function updateClock() {
+  document.getElementById('clock').textContent =
+    new Date().toUTCString().slice(17, 25) + ' UTC';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const rand = (a, b) => Math.random() * (b - a) + a;
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+
+// ── Map Canvas ─────────────────────────────────────────────────────────────
+const canvas = document.getElementById('mapCanvas');
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = rect.width;
+  canvas.height = 280;
+}
+resizeCanvas();
+window.addEventListener('resize', () => { resizeCanvas(); drawMap(); });
+
+const BANDS = ["700MHz","850MHz","1800MHz","2100MHz","2600MHz","3500MHz"];
+const NUM_BS = 120;
+
+// Generate stable base stations
+const stations = Array.from({length: NUM_BS}, (_, i) => ({
+  x: rand(40, canvas.width - 40),
+  y: rand(30, 250),
+  band: BANDS[randInt(0, 5)],
+  load: rand(0.15, 0.99),
+  interference: rand(0, 0.8),
+  isRogue: Math.random() < 0.025,
+}));
+// Fix positions after first render
+let stationsFixed = false;
+
+function drawMap() {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Background grid
+  ctx.fillStyle = '#060a10';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(26,45,74,.6)';
+  ctx.lineWidth = .5;
+  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  // Heatmap blobs for high-demand zones
+  const hotspots = [{x:W*.35,y:H*.4,r:70},{x:W*.65,y:H*.3,r:55},{x:W*.5,y:H*.7,r:80}];
+  hotspots.forEach(h => {
+    const grd = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, h.r);
+    grd.addColorStop(0, 'rgba(255,107,53,.15)');
+    grd.addColorStop(1, 'transparent');
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Coverage radii
+  stations.forEach(st => {
+    const r = st.band === '700MHz' ? 40 : st.band === '850MHz' ? 35 :
+              st.band === '1800MHz' ? 25 : st.band === '2100MHz' ? 22 :
+              st.band === '2600MHz' ? 18 : 12;
+    const color = st.interference > 0.6 ? 'rgba(255,45,85,.06)' :
+                  st.load > 0.85 ? 'rgba(255,107,53,.06)' :
+                  st.load > 0.7  ? 'rgba(255,204,0,.04)' : 'rgba(0,229,255,.03)';
+    ctx.beginPath();
+    ctx.arc(st.x, st.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+
+  // Stations
+  stations.forEach(st => {
+    const color = st.isRogue     ? '#8b5cf6' :
+                  st.interference > 0.6 ? '#ff2d55' :
+                  st.load > 0.9  ? '#ff6b35' :
+                  st.load > 0.75 ? '#ffcc00' : '#39ff6e';
+    const glow = st.interference > 0.6 || st.isRogue;
+
+    if (glow) {
+      ctx.beginPath(); ctx.arc(st.x, st.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = color.replace(')', ', .15)').replace('rgb', 'rgba').replace('#', 'rgba(') + '...';
+      // simpler glow:
+      ctx.shadowColor = color;
+      ctx.shadowBlur  = 12;
+    }
+    ctx.beginPath(); ctx.arc(st.x, st.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  // Interference lines between nearby high-interference stations
+  const ifStations = stations.filter(s => s.interference > 0.55);
+  ifStations.forEach((a, i) => {
+    ifStations.slice(i+1).forEach(b => {
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 80) {
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(255,45,85,${.3 * (1 - d/80)})`;
+        ctx.lineWidth = .8;
+        ctx.stroke();
+      }
+    });
+  });
+
+  // Event marker (concert icon)
+  ctx.fillStyle = 'rgba(255,204,0,.9)';
+  ctx.font = '14px sans-serif';
+  ctx.fillText('🎵', W * .35 - 7, H * .4 + 5);
+  ctx.font = '9px Share Tech Mono, monospace';
+  ctx.fillStyle = '#ffcc00';
+  ctx.fillText('LARGE EVENT', W * .35 - 32, H * .4 + 20);
+
+  // Scale bar
+  ctx.fillStyle = 'rgba(74,96,128,.8)';
+  ctx.fillRect(W - 80, H - 20, 60, 1);
+  ctx.fillStyle = '#4a6080';
+  ctx.font = '9px Share Tech Mono, monospace';
+  ctx.fillText('5 km', W - 70, H - 10);
+}
+
+drawMap();
+
+// ── Frequency Bars ─────────────────────────────────────────────────────────
+const freqData = [
+  {band:'700MHz',  pct:62, cls:'low'},
+  {band:'850MHz',  pct:71, cls:'low'},
+  {band:'1800MHz', pct:89, cls:'high'},
+  {band:'2100MHz', pct:94, cls:'high'},
+  {band:'2600MHz', pct:78, cls:'mid'},
+  {band:'3500MHz', pct:45, cls:'low'},
+];
+const grid = document.getElementById('freqGrid');
+freqData.forEach(f => {
+  const row = document.createElement('div');
+  row.className = 'freq-row';
+  row.innerHTML = `
+    <div class="freq-label">${f.band}</div>
+    <div class="freq-bar-wrap">
+      <div class="freq-bar ${f.cls}" style="width:0%" data-pct="${f.pct}"></div>
+    </div>
+    <div class="freq-pct">${f.pct}%</div>`;
+  grid.appendChild(row);
+  setTimeout(() => row.querySelector('.freq-bar').style.width = f.pct + '%', 100);
+});
+
+// ── Alert Feed ─────────────────────────────────────────────────────────────
+const alerts = [
+  {sev:'critical', type:'Rogue Transmitter', msg:'Unauthorized TX detected near BS0032 on 2100MHz — Signal: −58 dBm', time:'14s ago'},
+  {sev:'high',     type:'Co-channel Interference', msg:'BS0157 ↔ BS0163 co-channel conflict on 1800MHz band — 78% overlap', time:'2m ago'},
+  {sev:'high',     type:'Station Overload', msg:'BS0421 at 97% capacity — urban core sector. Load balancing required.', time:'4m ago'},
+  {sev:'medium',   type:'Demand Spike', msg:'Forecast: 340% traffic increase predicted at 19:00 near event venue', time:'8m ago'},
+  {sev:'info',     type:'Reallocation Complete', msg:'BS0089 successfully migrated from 2100MHz → 3500MHz. Interference −62%.', time:'11m ago'},
+];
+const feed = document.getElementById('alertFeed');
+alerts.forEach(a => {
+  const el = document.createElement('div');
+  el.className = `alert-item ${a.sev} fade-in`;
+  el.innerHTML = `<div class="alert-body">
+    <div class="alert-type">${a.sev} · ${a.type}</div>
+    <div class="alert-msg">${a.msg}</div>
+    <div class="alert-time">${a.time}</div></div>`;
+  feed.appendChild(el);
+});
+
+// ── Sparklines ─────────────────────────────────────────────────────────────
+const sparkData = [
+  {label:'Load',  vals: Array.from({length:24},(_,i)=>45+20*Math.sin(i/3.8)+rand(-5,5)), color:'#ff6b35', unit:'%'},
+  {label:'Interf',vals: Array.from({length:24},(_,i)=>10+8*Math.sin(i/4)+rand(-2,2)),   color:'#ff2d55', unit:'%'},
+  {label:'Users', vals: Array.from({length:24},(_,i)=>200+150*Math.sin(i/4)+rand(-20,20)),color:'#00e5ff',unit:'k'},
+];
+const sparkContainer = document.getElementById('sparklines');
+sparkData.forEach(s => {
+  const row = document.createElement('div');
+  row.className = 'sparkline-row';
+  const cv = document.createElement('canvas');
+  cv.className = 'spark-canvas';
+  cv.width  = 140;
+  cv.height = 24;
+  const lastVal = s.vals[s.vals.length-1];
+  row.innerHTML = `<div class="spark-label">${s.label}</div>`;
+  row.appendChild(cv);
+  row.innerHTML += `<div class="spark-val" style="color:${s.color}">${Math.round(lastVal)}${s.unit}</div>`;
+  row.insertBefore(cv, row.children[1]);
+  sparkContainer.appendChild(row);
+
+  const ctx = cv.getContext('2d');
+  const min = Math.min(...s.vals), max = Math.max(...s.vals);
+  const W = 140, H = 24;
+  const px = (i) => i / (s.vals.length-1) * W;
+  const py = (v) => H - (v - min) / (max - min + .01) * (H - 4) - 2;
+
+  const grd = ctx.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, s.color + '55');
+  grd.addColorStop(1, s.color + '00');
+
+  ctx.beginPath();
+  ctx.moveTo(px(0), py(s.vals[0]));
+  s.vals.forEach((v, i) => ctx.lineTo(px(i), py(v)));
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  ctx.fillStyle = grd;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(px(0), py(s.vals[0]));
+  s.vals.forEach((v, i) => ctx.lineTo(px(i), py(v)));
+  ctx.strokeStyle = s.color;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+});
+
+// ── Allocation Queue ───────────────────────────────────────────────────────
+const allocs = [
+  {station:'BS0032', from:'2100MHz', to:'3500MHz'},
+  {station:'BS0157', from:'1800MHz', to:'2600MHz'},
+  {station:'BS0421', from:'850MHz',  to:'1800MHz'},
+  {station:'BS0063', from:'2100MHz', to:'2600MHz'},
+  {station:'BS0089', from:'700MHz',  to:'850MHz'},
+];
+const allocList = document.getElementById('allocList');
+allocs.forEach(a => {
+  const el = document.createElement('div');
+  el.className = 'alloc-item';
+  el.innerHTML = `
+    <div class="alloc-station">${a.station}</div>
+    <span class="band-tag band-old">${a.from}</span>
+    <span class="alloc-arrow">→</span>
+    <span class="band-tag band-new">${a.to}</span>`;
+  allocList.appendChild(el);
+});
+
+// ── Agent Recommendations ──────────────────────────────────────────────────
+const recs = [
+  'Reallocate BS0032 from 2100→3500MHz to reduce co-channel interference by est. 68%',
+  'Deploy load balancing for urban core: route BS0421 overflow to BS0412, BS0438',
+  'Increase tx power on BS0189 to compensate for BS0031 outage in sector 7',
+  'Schedule spectrum scan at 19:00 for predicted event demand surge',
+];
+const recsEl = document.getElementById('agentRecs');
+recs.forEach((r, i) => {
+  const el = document.createElement('div');
+  el.className = 'agent-rec';
+  el.textContent = `${i+1}. ${r}`;
+  recsEl.appendChild(el);
+});
+
+// ── Live Updates ──────────────────────────────────────────────────────────
+let t = 0;
+setInterval(() => {
+  t += 0.05;
+  const load = (67.8 + 8 * Math.sin(t) + rand(-1, 1)).toFixed(1);
+  const cov  = (94.2 + 1.5 * Math.sin(t * .7) + rand(-.1, .1)).toFixed(1);
+  const ifs  = Math.max(8, Math.round(14 + 4 * Math.sin(t * .5) + rand(-1, 1)));
+  document.getElementById('kpi-load').textContent = load + '%';
+  document.getElementById('kpi-cov').textContent  = cov + '%';
+  document.getElementById('kpi-if').textContent   = ifs;
+
+  // Animate stations slightly
+  stations.forEach(s => {
+    s.load = Math.min(.99, Math.max(.1, s.load + rand(-.02, .02)));
+    s.interference = Math.min(.9, Math.max(0, s.interference + rand(-.01, .01)));
+  });
+  drawMap();
+}, 2000);
+</script>
+</body>
+</html>
